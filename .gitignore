@@ -1,5 +1,6 @@
 .idea/
 docs/site/
+/site/
 certs/
 certs/server.crt
 certs/server.key

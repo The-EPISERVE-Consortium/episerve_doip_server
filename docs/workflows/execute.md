@@ -1,6 +1,6 @@
 # Executing a Workflow
 
-The User executes a verified workflow on their local machine using its PID and local Conda installation. Complete [System Preparation](workflows_preparation.md) before proceeding.
+The User executes a verified workflow on their local machine using its PID and local Conda installation. Complete [System Preparation](preparation.md) before proceeding.
 
 ## 1. Run the FDO Client
 

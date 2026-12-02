@@ -15,4 +15,4 @@ Declare the test in `ro-crate-metadata.json` using the `TestSuite` and `TestInst
 
 ---
 
-Next: [Executing a Workflow](workflows_execute.md)
+Next: [Executing a Workflow](execute.md)

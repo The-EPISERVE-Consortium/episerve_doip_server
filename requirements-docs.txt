@@ -1,0 +1,3 @@
+# to build the documentation: pip install -r requirements.txt -r requirements-docs.txt
+# pinned: docs/stylesheets/episerve.css styles some of the theme's own classes
+zensical==0.1.5

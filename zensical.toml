@@ -1,0 +1,64 @@
+# Documentation site, built with Zensical (https://zensical.org) from docs/.
+#   pip install -r requirements-docs.txt && zensical serve -a localhost:8003
+
+[project]
+site_name = "EPISERVE DOIP server"
+site_description = "Access to the FAIR Digital Objects of the EPISERVE platform over DOIP 2.0 and HTTP"
+site_url = "https://the-episerve-consortium.github.io/episerve_doip_server/"
+repo_url = "https://github.com/The-EPISERVE-Consortium/episerve_doip_server"
+repo_name = "episerve_doip_server"
+edit_uri = "edit/main/docs/"
+extra_css = ["stylesheets/episerve.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "HTTP gateway" = "http-gateway.md" },
+  { "CLI" = "cli.md" },
+  { "Python library" = "python-client.md" },
+  { "Restricted objects" = "access.md" },
+  { "Running the server" = "server.md" },
+  { "Development" = "development.md" },
+  { "Snakemake workflows (concept)" = [
+    { "Overview" = "workflows/index.md" },
+    { "System preparation" = "workflows/preparation.md" },
+    { "Creating a workflow FDO" = "workflows/create.md" },
+    { "Workflow testing" = "workflows/testing.md" },
+    { "Executing a workflow" = "workflows/execute.md" },
+    { "Example" = "workflows/example.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+favicon = "assets/favicon.ico"
+logo = "assets/episerve-wordmark.svg"
+# fonts: self-hosted Inter (docs/stylesheets/episerve.css), nothing from Google
+font = false
+features = [
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+# One light scheme in the colours of https://episerve.zib.de/ (docs/stylesheets/episerve.css)
+[[project.theme.palette]]
+scheme = "episerve"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+def_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight = {}
+pymdownx.inlinehilite = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true

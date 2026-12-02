@@ -2,11 +2,11 @@
 
 This section describes how to use Snakemake workflows as Fair Digital Objects (FDOs) managed by the MaRDI DOIP server. The process is split into two main roles:
 
-- **[System Preparation](workflows_preparation.md)** — one-time setup of Mamba/Conda, Snakemake, and the FDO client on Windows, Linux, or macOS
-- **[Creating a Workflow FDO](workflows_create.md)** — developing, packaging, and registering a workflow as an FDO (Creator role)
-- **[Executing a Workflow](workflows_execute.md)** — fetching and running a registered workflow via its PID (User role)
+- **[System Preparation](preparation.md)** — one-time setup of Mamba/Conda, Snakemake, and the FDO client on Windows, Linux, or macOS
+- **[Creating a Workflow FDO](create.md)** — developing, packaging, and registering a workflow as an FDO (Creator role)
+- **[Executing a Workflow](execute.md)** — fetching and running a registered workflow via its PID (User role)
 
-See also: [workflow example](workflow_example.md).
+See also: [workflow example](example.md).
 
 ## How It Works
 
@@ -15,7 +15,7 @@ The MaRDI knowledge graph already models the relationships between research arti
 The process for a Creator comes down to three steps:
 
 1. **Create a workflow item** in the MaRDI knowledge graph to obtain a stable QID
-2. **Package** the workflow and its dependencies as a [Workflow RO-Crate](workflows_create.md) — a self-contained, executable archive
+2. **Package** the workflow and its dependencies as a [Workflow RO-Crate](create.md) — a self-contained, executable archive
 3. **Upload** the RO-Crate to MaRDI storage under the workflow's QID
 
 Once uploaded, the MaRDI FDO server automatically detects the stored file and exposes it in the FDO manifest. The MaRDI DOIP server can then resolve and serve the workflow by its QID without any further registration steps.

@@ -76,4 +76,4 @@ Once uploaded, the MaRDI FDO server automatically detects the file and lists it 
 
 ---
 
-Next: [Workflow Testing](workflows_testing.md) | [Executing a Workflow](workflows_execute.md)
+Next: [Workflow Testing](testing.md) | [Executing a Workflow](execute.md)
