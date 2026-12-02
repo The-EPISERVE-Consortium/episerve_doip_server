@@ -28,7 +28,7 @@ source code, `PYTHONPATH=. python -m client_cli.main` is the same program.
 | `retrieve` | without `--component`: the FDO; with it: the component |
 | `versions` | the versions (lakeFS commits) of the object |
 | `update` | uploads one component (needs the update token, see [Restricted objects](access.md)) |
-| `invoke` | runs a server workflow (see [Running the server](server.md#operations)) |
+| `invoke` | runs a server workflow; the EPISERVE server has none (see [Running the server](server.md#operations)) |
 | `purge` | drops the server's cached FDO of the object |
 | `demo` | `hello`, then `retrieve` |
 
@@ -36,7 +36,7 @@ source code, `PYTHONPATH=. python -m client_cli.main` is the same program.
 episerve-doip-cli --action retrieve --object-id Q1795713406703
 episerve-doip-cli --action versions --object-id Q1795713406703
 episerve-doip-cli --action retrieve --object-id Q1795713406703 \
-  --component output/predictions.tsv --output predictions.tsv
+  --component output/predictions.tsv --output .                # saves predictions.tsv
 episerve-doip-cli --action retrieve --object-id Q1795713406703 \
   --component output/predictions.tsv --version <commit> --output old.tsv
 ```
@@ -51,7 +51,7 @@ episerve-doip-cli --action retrieve --object-id Q1795713406703 \
 | `--object-id` | the QID |
 | `--component` | component ID: the path below the object's `components/` folder, such as `output/predictions.tsv` |
 | `--version` | commit ID for `retrieve`, default `latest` |
-| `--output` | file to save the retrieved component to; without it, nothing is saved |
+| `--output` | file or folder to save the component to; a folder keeps its file name (`predictions.tsv`). Without it, the component goes to stdout |
 | `--size`, `--offset` | only part of the component, see below |
 | `--read-token` | token for restricted objects; else `DOIP_READ_TOKEN`, else `DOIP_UPDATE_TOKEN` |
 | `--input`, `--media-type`, `--update-token` | file, media type and token for `update`; the token defaults to `DOIP_UPDATE_TOKEN` |

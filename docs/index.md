@@ -29,7 +29,7 @@ With the [CLI](cli.md):
 episerve-doip-cli --action hello
 episerve-doip-cli --action retrieve --object-id Q1795713406703
 episerve-doip-cli --action retrieve --object-id Q1795713406703 \
-  --component output/predictions.tsv --output predictions.tsv
+  --component output/predictions.tsv --output .
 ```
 
 The files of an object are listed in its FDO under `kernel` → `fdo:hasComponent`. The
@@ -47,7 +47,6 @@ and the catalog at <https://data.episerve.zib.de> link to these files.
 - [Restricted objects](access.md): read tokens, signed links, updates.
 - [Running the server](server.md): configuration, ports, TLS, Docker, the protocol.
 - [Development](development.md): tests, releases, this documentation.
-- [Snakemake workflows (concept)](workflows/index.md): workflows as FDOs.
 
 ## How it fits together
 

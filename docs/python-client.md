@@ -29,7 +29,7 @@ socket operation.
 | `retrieve(object_id, component_id=None, version=None, ...)` | the FDO, a component, or with `component_id="versions"` the version list (`limit`, `include_sizes`) |
 | `purge(object_id)` | drops the server's cached FDO |
 | `update_component(object_id, component_id, content, media_type=..., update_token=None)` | uploads one component and commits it to lakeFS |
-| `invoke(object_id, workflow, params=None)` | runs a server workflow |
+| `invoke(object_id, workflow, params=None)` | runs a server workflow; the EPISERVE server has none |
 
 A `DoipResponse` has `metadata_blocks`, `component_blocks` and `workflow_blocks`. An error from
 the server, such as an unknown object, comes back as a metadata block with an error message.

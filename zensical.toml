@@ -17,14 +17,6 @@ nav = [
   { "Restricted objects" = "access.md" },
   { "Running the server" = "server.md" },
   { "Development" = "development.md" },
-  { "Snakemake workflows (concept)" = [
-    { "Overview" = "workflows/index.md" },
-    { "System preparation" = "workflows/preparation.md" },
-    { "Creating a workflow FDO" = "workflows/create.md" },
-    { "Workflow testing" = "workflows/testing.md" },
-    { "Executing a workflow" = "workflows/execute.md" },
-    { "Example" = "workflows/example.md" },
-  ] },
 ]
 
 [project.theme]

@@ -37,7 +37,6 @@ variables override it.
 | `DOIP_LINK_SECRET` | `access.link_secret` | secret for [signed links](access.md#signed-links) |
 | `DOIP_MANIFEST_CACHE_TTL` | — | seconds an FDO stays cached, default `300`; `0`: until purge or restart |
 | `OLLAMA_API_KEY` | `ollama.api_key` | read but not used at present |
-| `MEDIAWIKI_API` | — | used only by the `equation_extraction` workflow, see below |
 
 The gateway has its own settings, see [HTTP gateway](http-gateway.md#settings).
 
@@ -74,15 +73,15 @@ The deployment in the cluster is in `episerve-k8s` (`apps/doip-server/`).
 | `hello` | `0x01` | status and available operations |
 | `retrieve` | `0x02` | FDO, component, `versions` or `rocrate` (an RO-Crate built from the object) |
 | `update` | `0x03` | writes one component and commits it; needs the [update token](access.md#updates) |
-| `invoke` | `0x05` | runs a workflow |
+| `invoke` | `0x05` | runs a workflow; there are none, see below |
 | `describe` | `0x06` | the FDO |
 | `purge` | `0x07` | drops the cached FDO |
 | `list_ops` | `0x04` | the operations |
 
-`invoke` knows one workflow, `equation_extraction`, carried over from the MaRDI project: it
-writes a mock list of equations as a new component of the object to lakeFS (uncommitted) and
-sends a new item to the MediaWiki API (`MEDIAWIKI_API`, default Wikidata). It has no use in
-EPISERVE.
+`invoke` runs the workflows listed in `WORKFLOWS` in `doip_server/workflows.py`. The EPISERVE
+server has none, so every `invoke` is refused with "Unsupported workflow". The former
+`equation_extraction` workflow from the MaRDI project was removed. A workflow that changes data
+has to check the update token itself: `invoke` only checks read access.
 
 ## Protocol
 
