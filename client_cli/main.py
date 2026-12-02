@@ -69,6 +69,28 @@ def _resolve_cli_read_token(explicit_token: str | None) -> str | None:
     return explicit_token or os.getenv("DOIP_READ_TOKEN") or os.getenv("DOIP_UPDATE_TOKEN") or None
 
 
+def _output_path(output: str, component_id: str | None) -> str:
+    """Return the file to write a component to.
+
+    ``--output`` may be a file or a folder. For a folder (an existing directory, or a
+    path ending in a separator), the component is saved under its own file name, the
+    last part of the component ID (``output/predictions.tsv`` -> ``predictions.tsv``).
+
+    Args:
+        output: Value of ``--output``.
+        component_id: Component ID returned by the server (or the requested one).
+
+    Returns:
+        str: Path of the file to write.
+    """
+    if os.path.isdir(output) or output.endswith((os.sep, "/")):
+        name = os.path.basename((component_id or "").replace("\\", "/").rstrip("/")) or "download"
+        if name in (".", ".."):
+            name = "download"
+        return os.path.join(output, name)
+    return output
+
+
 def _range_kwargs(args) -> dict:
     """Return the ``size``/``offset`` keyword arguments for ``client.retrieve``.
 
@@ -251,13 +273,14 @@ def _run_json_action(client: StrictDOIPClient, args) -> tuple[str | None, object
             if not r.component_blocks:
                 raise ValueError(f"Component {args.component} not found.")
             block = r.component_blocks[0]
+            target = _output_path(args.output, block.component_id or args.component)
             try:
-                with open(args.output, "wb") as fh:
+                with open(target, "wb") as fh:
                     fh.write(block.content)
             except OSError as exc:
-                raise ValueError(f"Could not write {args.output}: {exc}") from exc
+                raise ValueError(f"Could not write {target}: {exc}") from exc
             return oid, {
-                "saved_to": args.output,
+                "saved_to": target,
                 "media_type": block.media_type,
                 "bytes": len(block.content),
                 **_range_info(r),
@@ -341,7 +364,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         default=None,
-        help="Path to save first component (retrieve only). If not specified, component is not saved.",
+        help="File or folder to save the component to (retrieve only); a folder keeps the component's "
+             "file name. If not specified, the component is written to stdout.",
     )
     parser.add_argument(
         "--input",
@@ -365,8 +389,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--workflow",
-        default="equation_extraction",
-        help="Workflow name (for invoke)",
+        default=None,
+        help="Workflow name (for invoke; the EPISERVE server has none at present)",
     )
     parser.add_argument(
         "--params",
@@ -490,9 +514,10 @@ def main(argv: list[str] | None = None) -> int:
                 media_type = blocks[0].media_type
                 content = blocks[0].content
                 if args.output:
-                    with open(args.output, "wb") as f:
+                    target = _output_path(args.output, blocks[0].component_id or args.component)
+                    with open(target, "wb") as f:
                         f.write(content)
-                    logging.getLogger().info("Wrote to file %s - contains media type '%s' ", args.output, media_type )
+                    logging.getLogger().info("Wrote to file %s - contains media type '%s' ", target, media_type)
                     return 0
                 # stdout binary
                 sys.stdout.buffer.write(content)

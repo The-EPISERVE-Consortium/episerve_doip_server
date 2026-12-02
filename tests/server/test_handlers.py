@@ -774,7 +774,7 @@ async def test_handle_invoke_returns_workflow_results(monkeypatch):
         """
         return workflow_result
 
-    monkeypatch.setattr(handlers.workflows, "run_equation_extraction_workflow", fake_workflow)
+    monkeypatch.setitem(handlers.workflows.WORKFLOWS, "equation_extraction", fake_workflow)
     async def fake_get_component_bytes(object_id, component_id="primary", repo=None):
         """Return stubbed workflow-derived component bytes."""
         return b"{}"
@@ -944,3 +944,23 @@ def _load_config_or_skip() -> dict:
     if not isinstance(cfg, dict):
         pytest.skip("config.yaml does not contain a mapping")
     return cfg
+
+
+def test_no_workflows_are_registered():
+    """The EPISERVE server offers no invoke workflows (the MaRDI one was removed)."""
+    assert handlers.workflows.WORKFLOWS == {}
+
+
+@pytest.mark.asyncio
+async def test_invoke_unknown_workflow_is_refused_without_touching_storage(monkeypatch):
+    """An unknown workflow, e.g. the removed equation_extraction, reads and writes nothing."""
+    registry = _access_registry(monkeypatch, "public")
+
+    async def forbidden(*args, **kwargs):
+        raise AssertionError("storage must not be touched")
+
+    monkeypatch.setattr(handlers.storage_lakefs, "get_component_bytes", forbidden)
+    monkeypatch.setattr(handlers.storage_lakefs, "put_component_bytes", forbidden)
+    request = _retrieve_request({"workflow": "equation_extraction", "params": {"componentId": "x"}}, op=protocol.OP_INVOKE)
+    with pytest.raises(protocol.ProtocolError, match="Unsupported workflow equation_extraction"):
+        await handlers.handle_invoke(request, registry)

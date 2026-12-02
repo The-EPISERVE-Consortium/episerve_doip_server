@@ -373,7 +373,7 @@ async def _process_compat_request(body: dict, registry: object_registry.ObjectRe
         return _compat_response_from_doip(response)
 
     if operation in (protocol.OP_INVOKE, "INVOKE", "invoke", 5):
-        workflow = attributes.get("workflow") or body.get("workflow") or "equation_extraction"
+        workflow = attributes.get("workflow") or body.get("workflow")
         params = attributes.get("params") or body.get("params") or {}
         msg = protocol.DOIPMessage(
             version=protocol.DOIP_VERSION,

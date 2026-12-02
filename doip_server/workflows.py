@@ -1,65 +1,19 @@
+"""Workflows that the DOIP ``invoke`` operation can run.
+
+``WORKFLOWS`` maps a workflow name to an async function ``(qid, params) -> dict``. The
+result dict may list ``derivedComponents`` (``componentId``, ``mediaType``, ``size``),
+which ``invoke`` returns as component blocks.
+
+The EPISERVE server registers no workflows, so every ``invoke`` is refused. The former
+``equation_extraction`` workflow (from the MaRDI project) was removed: anyone who could
+reach the server could run it, and it was meant to write to lakeFS and to a MediaWiki.
+A workflow added here that changes data must check the update token itself.
+"""
+
 from __future__ import annotations
 
-import asyncio
-import json
-from typing import Dict, List
+from typing import Awaitable, Callable, Dict
 
-from . import mediawiki_client, storage_lakefs
+Workflow = Callable[[str, Dict], Awaitable[Dict]]
 
-
-async def run_equation_extraction_workflow(qid: str, params: Dict) -> Dict:
-    """Run the equation extraction workflow for a given object.
-
-    Args:
-        qid: Object identifier in the registry.
-        params: Workflow parameters including optional componentId.
-
-    Returns:
-        Dict: Metadata describing derived components and created items.
-    """
-    component_id = params.get("componentId") or "primary.pdf"
-    pdf_bytes = await storage_lakefs.get_component_bytes(qid, component_id)
-
-    equations: List[Dict] = _mock_extract_equations(pdf_bytes)
-    equations_json = json.dumps(equations).encode("utf-8")
-
-    derived_component_id = f"doip:bitstream/{qid}/equations-json"
-    s3_key = await storage_lakefs.put_component_bytes(
-        qid,
-        derived_component_id,
-        equations_json,
-        media_type="application/json",
-    )
-
-    new_item_id = await mediawiki_client.create_equation_item(
-        qid, latex="; ".join(eq["latex"] for eq in equations), metadata={"source": qid}
-    )
-
-    return {
-        "workflow": "equation_extraction",
-        "sourceObject": qid,
-        "derivedComponents": [
-            {
-                "componentId": derived_component_id,
-                "mediaType": "application/json",
-                "s3Key": s3_key,
-                "size": len(equations_json),
-            }
-        ],
-        "createdItems": [new_item_id],
-    }
-
-
-def _mock_extract_equations(pdf_bytes: bytes) -> List[Dict]:
-    """Mock equation extraction from PDF bytes.
-
-    Args:
-        pdf_bytes: Raw PDF content.
-
-    Returns:
-        List[Dict]: Mocked equation records.
-    """
-    return [
-        {"page": 1, "latex": r"E=mc^2"},
-        {"page": 2, "latex": r"\\int_a^b f(x) dx"},
-    ]
+WORKFLOWS: Dict[str, Workflow] = {}

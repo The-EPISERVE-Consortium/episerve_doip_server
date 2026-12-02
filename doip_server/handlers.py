@@ -430,10 +430,10 @@ async def handle_invoke(msg: DOIPMessage, registry: object_registry.ObjectRegist
     log.info("Handling invoke request for object_id=%s", qid)
     await _require_read_access(qid.upper(), msg, registry)
     workflow_name, params = _requested_workflow(msg)
-    if workflow_name == "equation_extraction":
-        result = await workflows.run_equation_extraction_workflow(qid, params)
-    else:
+    workflow = workflows.WORKFLOWS.get(workflow_name)
+    if workflow is None:
         raise protocol.ProtocolError(f"Unsupported workflow {workflow_name}")
+    result = await workflow(qid, params)
 
     derived_blocks: List[ComponentBlock] = []
     for comp in result.get("derivedComponents", []):

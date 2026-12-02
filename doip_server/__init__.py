@@ -4,8 +4,7 @@ __all__ = [
     "main",
     "protocol",
     "handlers",
-    "storage_lakefs.py",
+    "storage_lakefs",
     "workflows",
-    "mediawiki_client",
     "object_registry",
 ]
