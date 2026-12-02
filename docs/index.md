@@ -61,3 +61,15 @@ DOIP server ── port 3567: DOIP 2.0 ──► CLI, Python library
 
 The server tries the configured lakeFS repositories in order and caches each object's FDO for
 five minutes. The HTTP gateway is a client of the DOIP server in the same container.
+
+## Why DOIP, when there is the EPISERVE client?
+
+The [EPISERVE client](https://the-episerve-consortium.github.io/episerve_client/) builds on
+this server rather than replacing it: it downloads its files from here, and so do the catalog,
+the model runs and the API server. The DOIP server provides:
+
+- **a stable address per object** (`/doip/retrieve/<QID>`), independent of where the data is stored;
+- **exact versions** (`?version=<commit>`), so model runs can be reproduced;
+- **access without storage credentials**, with tokens or signed links for restricted objects;
+- **partial reads**, so large files can be previewed without downloading them;
+- **an open standard** (DOIP 2.0, FAIR Digital Objects), usable without our client.
