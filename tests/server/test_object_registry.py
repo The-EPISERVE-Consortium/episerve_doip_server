@@ -142,3 +142,30 @@ async def test_storage_reads_the_fdo_at_the_commit(monkeypatch):
     await storage_lakefs.get_fdo_metadata("Q1792274309877")
     assert keys[0].startswith("c0ffee/") and keys[0].endswith("/Q1792274309877.fdo.json")
     assert keys[1].startswith(storage_lakefs._branch() + "/")
+
+
+@pytest.mark.asyncio
+async def test_a_component_missing_from_the_cached_manifest_is_looked_up_at_the_commit(monkeypatch):
+    manifests = {None: {"kernel": {"fdo:hasComponent": [{"componentId": "a.json", "mediaType": "application/json"}]}},
+                 "old": {"kernel": {"fdo:hasComponent": [{"componentId": "a.json", "mediaType": "application/json"},
+                                                         {"componentId": "b.pdf", "mediaType": "application/pdf"}]}}}
+
+    async def fake_meta(qid, version=None):
+        return manifests[version], "repo"
+
+    async def fake_bytes(object_id, component_id, repo, version=None):
+        return b"%PDF-" if version == "old" else (_ for _ in ()).throw(KeyError(component_id))
+
+    monkeypatch.setattr(storage_lakefs, "get_fdo_metadata", fake_meta)
+    monkeypatch.setattr(storage_lakefs, "get_component_bytes", fake_bytes)
+
+    async def available():
+        return True
+
+    monkeypatch.setattr(storage_lakefs, "ensure_lakefs_available", available)
+    registry = object_registry.ObjectRegistry(ttl=300, clock=Clock())
+    assert await registry.get_component("Q1", "b.pdf", version="old") == (b"%PDF-", "application/pdf")
+    with pytest.raises(KeyError, match="component-not-found:b.pdf"):
+        await registry.get_component("Q1", "b.pdf")                       # the current version has no such file
+    with pytest.raises(KeyError, match="component-not-found:b.pdf"):
+        await registry.get_component("Q1", "b.pdf", version="other")      # nor does a commit whose manifest lacks it

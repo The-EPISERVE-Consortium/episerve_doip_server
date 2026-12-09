@@ -106,10 +106,7 @@ class ObjectRegistry:
         """
         log.info(f"get_component() for {object_id}/{component_id} version={version}")
 
-        manifest, repo = await self._resolve(object_id)
-        component = _find_component(component_id, manifest)
-        if component is None:
-            raise KeyError(f"component-not-found:{component_id}")
+        component, repo = await self._component_entry(object_id, component_id, version)
 
         media_type = _component_media_type(component)
 
@@ -153,10 +150,7 @@ class ObjectRegistry:
         """
         log.info(f"get_component_range() for {object_id}/{component_id} offset={offset} size={size} version={version}")
 
-        manifest, repo = await self._resolve(object_id)
-        component = _find_component(component_id, manifest)
-        if component is None:
-            raise KeyError(f"component-not-found:{component_id}")
+        component, repo = await self._component_entry(object_id, component_id, version)
 
         media_type = _component_media_type(component)
 
@@ -175,6 +169,27 @@ class ObjectRegistry:
             raise RuntimeError("storage-backend error") from exc
 
         return content, media_type, start, total
+
+    async def _component_entry(self, object_id: str, component_id: str, version: str | None) -> tuple[Dict, str]:
+        """The manifest entry of a component and the repo it lives in.
+
+        The current manifest (cached) decides. When it does not list the component and a commit is asked for, the
+        manifest at that commit does: a component added since the cached manifest was read, or one that was removed
+        later, is still there in the versions that have it.
+
+        Raises:
+            KeyError: ``component-not-found:<id>`` when neither lists it.
+        """
+        manifest, repo = await self._resolve(object_id)
+        component = _find_component(component_id, manifest)
+        if component is None and version and version != "latest":
+            try:
+                component = _find_component(component_id, await self.fetch_fdo_object(object_id, version=version))
+            except KeyError:
+                component = None
+        if component is None:
+            raise KeyError(f"component-not-found:{component_id}")
+        return component, repo
 
     async def get_manifest(self, qid: str) -> Dict:
         """Return the manifest (FDO JSON) for a base QID.
